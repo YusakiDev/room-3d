@@ -117,15 +117,15 @@ function build(p){
     box(W-0.55,W,0,0.85,dk1+0.55,dk1+1.1,mat.ac);label('Fridge',W-0.3,1.0,dk1+0.8);
     label('Beds',1.0,0.75,b0+1.25);
   }else{
-    const b0=BD+0.2;
+    const b0=BD+0.05;
     // one bed, two mattresses stacked
     box(0,0.04,0.35,1.05,b0,D-0.6,mat.wood);
-    box(0.04,2.0,0,0.3,b0,b0+1.0,mat.wood);
-    box(0.05,1.98,0.3,0.45,b0+0.02,b0+0.98,mat.mattress);box(0.05,1.98,0.45,0.6,b0+0.02,b0+0.98,mat.mattress);
-    label('Bed (2 mattresses)',1.0,0.85,b0+0.5);
+    box(0.04,2.07,0,0.3,b0,b0+1.17,mat.wood);
+    box(0.09,2.02,0.3,0.45,b0+0.05,b0+1.12,mat.mattress);box(0.09,2.02,0.45,0.6,b0+0.05,b0+1.12,mat.mattress);
+    label('Bed 203x117',1.05,0.85,b0+0.58);
     // spare frame turned lengthwise along the bed wall = platform (solid board top, outlets above)
-    const p0=b0+1.05,p1=Math.min(p0+2.0,D-0.57);
-    box(0,1.0,0,0.3,p0,p1,mat.wood);box(0.03,0.97,0.3,0.31,p0+0.03,p1-0.03,mat.board);
+    const p0=b0+1.19,p1=Math.min(p0+2.03,D-0.57);
+    box(0,1.17,0,0.3,p0,p1,mat.wood);box(0.03,1.14,0.3,0.31,p0+0.03,p1-0.03,mat.board);
     box(0.08,0.58,0.31,1.04,p0+0.2,p0+0.784,mat.u1);
     label('Platform + U1',0.5,1.25,(p0+p1)/2);
     // fridge in the corner by the glass, bed side
