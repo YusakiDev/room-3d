@@ -20,10 +20,10 @@
 <button id="toggle">Sizes</button>
 <div id="ui">
   <h1>Room 1404</h1>
-  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110. Blue see-through = planned, not in the room yet. Still estimated: ceiling, balcony, bathroom width, glass door.</p>
+  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110, fridge 55×52×103, desk top 80, leg room 62, ceiling ~240. Blue see-through = planned, not in the room yet. Still estimated: balcony, bathroom width, glass door.</p>
   <label>Room width (m)<input id="W" type="number" step="0.05" value="4.0"></label>
   <label>Room length (m)<input id="D" type="number" step="0.01" value="6.41"></label>
-  <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.7"></label>
+  <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.4"></label>
   <label>Balcony depth (m)<input id="B" type="number" step="0.05" value="1.2"></label>
   <label>Bathroom width (m)<input id="BW" type="number" step="0.05" value="1.6"></label>
   <label>Bathroom length (m)<input id="BD" type="number" step="0.05" value="2.45"></label>
@@ -87,7 +87,7 @@ function build(p){
   box(BW,BW+t,0,H,0,bd0,mat.bathWall);box(BW,BW+t,0,H,bd1,BD,mat.bathWall);box(BW,BW+t,doorH,H,bd0,bd1,mat.bathWall);
   box(0,BW+t,0,H,BD,BD+t,mat.bathWall);
   // window wall: full sliding glass
-  const g0=0.3,g1=W-0.3,gH=2.3;
+  const g0=0.3,g1=W-0.3,gH=Math.min(2.3,H-0.35);
   box(-t,g0,0,H,D,D+t,mat.wall);box(g1,W+t,0,H,D,D+t,mat.wall);box(g0,g1,gH,H,D,D+t,mat.wall);
   box(g0,g1,0,gH,D+0.04,D+0.06,mat.glass);
   for(const x of [g0,(g0+g1)/2,g1])box(x-0.03,x+0.03,0,gH,D,D+t,mat.frame);
@@ -95,21 +95,21 @@ function build(p){
   // AC unit above window
   box(W/2-0.45,W/2+0.45,gH+0.05,gH+0.33,D-0.22,D,mat.ac);
   // wardrobe (right, by entry)
-  box(W-0.6,W,0,2.4,0.02,1.5,mat.wood);
+  box(W-0.6,W,0,Math.min(2.4,H-0.05),0.02,1.5,mat.wood);
   // long desk + upper shelves (right wall)
   const dk0=2.21,dk1=Math.min(dk0+2.6,D-1.0);
-  box(W-0.55,W,0.72,0.77,dk0,dk1,mat.wood);
+  box(W-0.55,W,0.77,0.80,dk0,dk1,mat.wood);
   // under desk (from video): end panel at wardrobe end, thin drawer strip full length,
   // one open 2-cubby unit in the middle (under the TV), knee space on both sides
-  box(W-0.55,W,0,0.72,dk0,dk0+0.03,mat.wood);
-  box(W-0.55,W-0.5,0.6,0.72,dk0,dk1,mat.wood);
+  box(W-0.55,W,0,0.77,dk0,dk0+0.03,mat.wood);
+  box(W-0.55,W-0.5,0.62,0.77,dk0,dk1,mat.wood);
   const cu0=dk0+0.8,cu1=cu0+0.7;
   box(W-0.55,W,0,0.03,cu0,cu1,mat.wood);box(W-0.55,W,0.3,0.32,cu0,cu1,mat.wood);
-  box(W-0.55,W,0,0.6,cu0,cu0+0.02,mat.wood);box(W-0.55,W,0,0.6,cu1-0.02,cu1,mat.wood);
-  box(W-0.03,W,0,0.6,cu0,cu1,mat.wood);
-  box(W-0.28,W,1.32,1.35,dk0+0.6,dk1,mat.wood);box(W-0.28,W,1.7,1.73,dk0+0.6,dk1,mat.wood);
+  box(W-0.55,W,0,0.62,cu0,cu0+0.02,mat.wood);box(W-0.55,W,0,0.62,cu1-0.02,cu1,mat.wood);
+  box(W-0.03,W,0,0.62,cu0,cu1,mat.wood);
+  box(W-0.28,W,1.35,1.38,dk0+0.6,dk1,mat.wood);box(W-0.28,W,1.73,1.76,dk0+0.6,dk1,mat.wood);
   // tall shelf column
-  box(W-0.45,W,0,2.4,dk1,dk1+0.5,mat.wood);
+  box(W-0.45,W,0,Math.min(2.4,H-0.05),dk1,dk1+0.5,mat.wood);
   const ideal=MODE==='now';
   // built-in desk details from video: TV/stuff on it, fridge in corner by the glass (desk side)
   if(!ideal){
