@@ -20,7 +20,7 @@
 <button id="toggle">Sizes</button>
 <div id="ui">
   <h1>Room 1404</h1>
-  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110, fridge 55×52×103, desk top 80, leg room 62, cubby 80 (90 each side), ceiling ~240. Blue see-through = planned, not in the room yet. Still estimated: balcony, bathroom width, glass door.</p>
+  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110, fridge 55×52×103, desk top 80, leg room 62, cubby 80 (90 each side), shelves 85 & 125 above desk (5 cm thick), ceiling ~240. Blue see-through = planned, not in the room yet. Still estimated: balcony, bathroom width, glass door.</p>
   <label>Room width (m)<input id="W" type="number" step="0.05" value="4.0"></label>
   <label>Room length (m)<input id="D" type="number" step="0.01" value="6.41"></label>
   <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.4"></label>
@@ -107,7 +107,7 @@ function build(p){
   box(W-0.55,W,0,0.03,cu0,cu1,mat.wood);box(W-0.55,W,0.3,0.32,cu0,cu1,mat.wood);
   box(W-0.55,W,0,0.62,cu0,cu0+0.02,mat.wood);box(W-0.55,W,0,0.62,cu1-0.02,cu1,mat.wood);
   box(W-0.03,W,0,0.62,cu0,cu1,mat.wood);
-  box(W-0.28,W,1.35,1.38,dk0+0.6,dk1,mat.wood);box(W-0.28,W,1.73,1.76,dk0+0.6,dk1,mat.wood);
+  box(W-0.28,W,1.65,1.70,dk0+0.6,dk1,mat.wood);box(W-0.28,W,2.05,2.10,dk0+0.6,dk1,mat.wood);
   // tall shelf column
   box(W-0.45,W,0,Math.min(2.4,H-0.05),dk1,dk1+0.5,mat.wood);
   const ideal=MODE==='now';
