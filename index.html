@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Room 3D</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1d22;font-family:system-ui,sans-serif;color:#eee}
+  #ui{position:fixed;top:8px;left:8px;background:rgba(20,22,27,.88);padding:10px 12px;border-radius:10px;font-size:13px;max-width:230px}
+  #ui h1{font-size:14px;margin:0 0 4px}
+  #ui p{margin:0 0 8px;color:#aaa;font-size:11px;line-height:1.35}
+  #ui label{display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:8px}
+  #ui input[type=number]{width:64px;background:#2a2d34;color:#fff;border:1px solid #444;border-radius:5px;padding:3px 5px}
+  #ui button{margin-top:6px;margin-right:4px;background:#3b6ea8;color:#fff;border:0;border-radius:6px;padding:5px 9px;font-size:12px}
+  #toggle{position:fixed;top:8px;right:8px;background:#3b6ea8;color:#fff;border:0;border-radius:6px;padding:6px 10px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<button id="toggle">Sizes</button>
+<div id="ui">
+  <h1>Room 1404</h1>
+  <p>Rough model from your walkthrough video. Sizes are estimates (tiles ≈ 60 cm), not measured. Type your tape numbers to fix it.</p>
+  <label>Room width (m)<input id="W" type="number" step="0.05" value="4.0"></label>
+  <label>Room length (m)<input id="D" type="number" step="0.05" value="6.6"></label>
+  <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.7"></label>
+  <label>Balcony depth (m)<input id="B" type="number" step="0.05" value="1.2"></label>
+  <label>Bathroom width (m)<input id="BW" type="number" step="0.05" value="1.6"></label>
+  <label>Bathroom length (m)<input id="BD" type="number" step="0.05" value="2.2"></label>
+  <button id="apply">Update</button><button id="top">Top view</button><button id="persp">3D view</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x1b1d22);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,100);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x555555,1.1));
+const sun=new THREE.DirectionalLight(0xffffff,1.2);
+sun.position.set(3,8,12);sun.castShadow=true;scene.add(sun);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
+const mat={
+  wall:M(0xf1efe9),floor:M(0xdcdcd8,{roughness:.35}),wood:M(0xd8c4a5),
+  bathFloor:M(0xbdb9ad),glass:M(0x9fc7e0,{transparent:true,opacity:.25,roughness:.1}),
+  frame:M(0xf7f7f7),door:M(0xfafafa),balFloor:M(0x8f9296),rail:M(0xc8ccd0,{metalness:.8,roughness:.3}),
+  slat:M(0x8a6a4f),ac:M(0xffffff),mattress:M(0x77746f),bathWall:M(0xe9e9e9),dark:M(0x666a70)
+};
+
+let group=new THREE.Group();scene.add(group);
+function box(x0,x1,y0,y1,z0,z1,m){
+  if(x1<=x0||y1<=y0||z1<=z0)return;
+  const g=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
+  g.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.castShadow=g.receiveShadow=true;group.add(g);
+}
+
+function build(p){
+  scene.remove(group);group=new THREE.Group();scene.add(group);
+  const {W,D,H,B,BW,BD}=p,t=0.1,doorH=2.1;
+  // floors
+  box(0,W,-0.02,0,0,D,mat.floor);
+  box(0,BW,0.001,0.01,0,BD,mat.bathFloor);
+  box(-t,W+t,-0.12,-0.02,D,D+B,mat.balFloor);
+  // left & right walls
+  box(-t,0,0,H,-t,D,mat.wall);
+  box(W,W+t,0,H,-t,D,mat.wall);
+  // front wall with entry door
+  const e0=Math.min(BW+0.35,W-1.0),e1=e0+0.9;
+  box(-t,e0,0,H,-t,0,mat.wall);box(e1,W+t,0,H,-t,0,mat.wall);box(e0,e1,doorH,H,-t,0,mat.wall);
+  box(e0,e1,0,doorH,-0.06,-0.02,mat.door);
+  // bathroom walls, door on its right side
+  const bd0=Math.min(0.8,BD-0.9),bd1=bd0+0.75;
+  box(BW,BW+t,0,H,0,bd0,mat.bathWall);box(BW,BW+t,0,H,bd1,BD,mat.bathWall);box(BW,BW+t,doorH,H,bd0,bd1,mat.bathWall);
+  box(0,BW+t,0,H,BD,BD+t,mat.bathWall);
+  // window wall: full sliding glass
+  const g0=0.3,g1=W-0.3,gH=2.3;
+  box(-t,g0,0,H,D,D+t,mat.wall);box(g1,W+t,0,H,D,D+t,mat.wall);box(g0,g1,gH,H,D,D+t,mat.wall);
+  box(g0,g1,0,gH,D+0.04,D+0.06,mat.glass);
+  for(const x of [g0,(g0+g1)/2,g1])box(x-0.03,x+0.03,0,gH,D,D+t,mat.frame);
+  box(g0,g1,gH-0.05,gH,D,D+t,mat.frame);
+  // AC unit above window
+  box(W/2-0.45,W/2+0.45,gH+0.05,gH+0.33,D-0.22,D,mat.ac);
+  // wardrobe (right, by entry)
+  box(W-0.6,W,0,2.4,0.15,1.35,mat.wood);
+  // long desk + upper shelves (right wall)
+  const dk0=1.45,dk1=Math.min(4.6,D-1.6);
+  box(W-0.55,W,0.72,0.77,dk0,dk1,mat.wood);
+  box(W-0.55,W,0,0.72,dk0,dk0+0.45,mat.wood);
+  box(W-0.28,W,1.4,1.43,dk0,dk1,mat.wood);box(W-0.28,W,1.75,1.78,dk0,dk1,mat.wood);
+  // tall shelf column
+  box(W-0.45,W,0,2.4,dk1,dk1+0.45,mat.wood);
+  // beds on left wall: headboard panel + two singles + nightstand
+  const b0=BD+0.3;
+  box(0,0.04,0.35,1.05,b0,Math.min(b0+2.6,D-0.2),mat.wood);
+  for(const z of [b0,b0+1.55]){
+    if(z+1.0>D-0.1)continue;
+    box(0.04,2.0,0,0.3,z,z+1.0,mat.wood);box(0.05,1.98,0.3,0.45,z+0.02,z+0.98,mat.mattress);
+  }
+  box(0.04,0.5,0,0.5,b0+1.05,b0+1.5,mat.wood);
+  // balcony: railing, slat screen (left), condenser
+  box(-t,W+t,0.95,1.0,D+B-0.05,D+B,mat.rail);
+  for(let x=0;x<=W;x+=W/6)box(x-0.02,x+0.02,0,1.0,D+B-0.05,D+B,mat.rail);
+  for(let z=D+0.15;z<D+B;z+=0.12)box(-t,0,0,2.2,z,z+0.07,mat.slat);
+  box(W-0.32,W,1.3,1.9,D+0.25,D+1.05,mat.ac);
+  // labels
+  label('Bathroom',BW/2,0.3,BD/2);label('Entry',(e0+e1)/2,0.3,0.35);
+  label('Desk',W-0.4,1.0,(dk0+dk1)/2);label('Wardrobe',W-0.3,2.55,0.75);
+  label('Beds',1.0,0.75,b0+1.25);label('Balcony',W/2,0.3,D+B/2);
+  frame(p);
+}
+function label(text,x,y,z){
+  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+  g.fillStyle='rgba(20,22,27,.75)';g.roundRect(0,0,256,64,14);g.fill();
+  g.fillStyle='#fff';g.font='bold 30px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,33);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  s.scale.set(0.8,0.2,1);s.position.set(x,y,z);s.renderOrder=9;group.add(s);
+}
+let P;
+function frame(p){controls.target.set(p.W/2,0.8,(p.D+p.B)/2);}
+function persp(){camera.position.set(P.W+3.5,5.5,-2.5);controls.update();}
+function top(){camera.position.set(P.W/2,13,(P.D+P.B)/2+0.01);controls.update();}
+function read(){const v=id=>parseFloat(document.getElementById(id).value);
+  return {W:v('W'),D:v('D'),H:v('H'),B:v('B'),BW:v('BW'),BD:v('BD')};}
+document.getElementById('apply').onclick=()=>{P=read();build(P);};
+document.getElementById('top').onclick=()=>top();
+document.getElementById('persp').onclick=()=>persp();
+document.getElementById('toggle').onclick=()=>document.getElementById('ui').classList.toggle('hide');
+if(innerWidth<600)document.getElementById('ui').classList.add('hide');
+P=read();build(P);persp();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
+</script>
+</body>
+</html>
