@@ -120,6 +120,7 @@ function build(p){
   label('Bathroom',BW/2,0.3,BD/2);label('Entry',(e0+e1)/2,0.3,0.35);
   label('Desk',W-0.4,1.0,(dk0+dk1)/2);label('Wardrobe',W-0.3,2.55,0.75);
   label('Beds',1.0,0.75,b0+1.25);label('Balcony',W/2,0.3,D+B/2);
+  group.scale.x=-1;group.position.x=W;
   frame(p);
 }
 function label(text,x,y,z){
