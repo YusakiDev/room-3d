@@ -27,7 +27,7 @@
   <label>Balcony depth (m)<input id="B" type="number" step="0.05" value="1.2"></label>
   <label>Bathroom width (m)<input id="BW" type="number" step="0.05" value="1.6"></label>
   <label>Bathroom length (m)<input id="BD" type="number" step="0.05" value="2.2"></label>
-  <button id="apply">Update</button><button id="top">Top view</button><button id="persp">3D view</button>
+  <button id="now">Now</button><button id="ideal">Ideal</button><br><button id="apply">Update</button><button id="top">Top view</button><button id="persp">3D view</button>
 </div>
 
 <script type="importmap">
@@ -58,7 +58,7 @@ const mat={
   wall:M(0xf1efe9),floor:M(0xdcdcd8,{roughness:.35}),wood:M(0xd8c4a5),
   bathFloor:M(0xbdb9ad),glass:M(0x9fc7e0,{transparent:true,opacity:.25,roughness:.1}),
   frame:M(0xf7f7f7),door:M(0xfafafa),balFloor:M(0x8f9296),rail:M(0xc8ccd0,{metalness:.8,roughness:.3}),
-  slat:M(0x8a6a4f),ac:M(0xffffff),mattress:M(0x77746f),bathWall:M(0xe9e9e9),dark:M(0x666a70)
+  slat:M(0x8a6a4f),ac:M(0xffffff),mattress:M(0x77746f),bathWall:M(0xe9e9e9),dark:M(0x666a70),desk:M(0xf3f3f3),chair:M(0x222428),shelf:M(0xcbb79a),u1:M(0x3a3d44)
 };
 
 let group=new THREE.Group();scene.add(group);
@@ -100,17 +100,53 @@ function build(p){
   const dk0=1.45,dk1=Math.min(4.6,D-1.6);
   box(W-0.55,W,0.72,0.77,dk0,dk1,mat.wood);
   box(W-0.55,W,0,0.72,dk0,dk0+0.45,mat.wood);
-  box(W-0.28,W,1.4,1.43,dk0,dk1,mat.wood);box(W-0.28,W,1.75,1.78,dk0,dk1,mat.wood);
+  box(W-0.28,W,1.32,1.35,dk0,dk1,mat.wood);box(W-0.28,W,1.7,1.73,dk0,dk1,mat.wood);
   // tall shelf column
   box(W-0.45,W,0,2.4,dk1,dk1+0.45,mat.wood);
-  // beds on left wall: headboard panel + two singles + nightstand
-  const b0=BD+0.3;
-  box(0,0.04,0.35,1.05,b0,Math.min(b0+2.6,D-0.2),mat.wood);
-  for(const z of [b0,b0+1.55]){
-    if(z+1.0>D-0.1)continue;
-    box(0.04,2.0,0,0.3,z,z+1.0,mat.wood);box(0.05,1.98,0.3,0.45,z+0.02,z+0.98,mat.mattress);
+  const ideal=MODE==='ideal';
+  // built-in desk details from video: TV/stuff on it, fridge in corner by the glass (desk side)
+  if(!ideal){
+    // beds on bed wall: headboard panel + two singles + nightstand
+    const b0=BD+0.3;
+    box(0,0.04,0.35,1.05,b0,Math.min(b0+2.6,D-0.2),mat.wood);
+    for(const z of [b0,b0+1.55]){
+      if(z+1.0>D-0.1)continue;
+      box(0.04,2.0,0,0.3,z,z+1.0,mat.wood);box(0.05,1.98,0.3,0.45,z+0.02,z+0.98,mat.mattress);
+    }
+    box(0.04,0.5,0,0.5,b0+1.05,b0+1.5,mat.wood);
+    box(W-0.55,W,0,0.85,dk1+0.55,dk1+1.1,mat.ac);label('Fridge',W-0.3,1.0,dk1+0.8);
+    label('Beds',1.0,0.75,b0+1.25);
+  }else{
+    const b0=BD+0.2;
+    // one bed, two mattresses stacked
+    box(0,0.04,0.35,1.05,b0,b0+1.0,mat.wood);
+    box(0.04,2.0,0,0.3,b0,b0+1.0,mat.wood);
+    box(0.05,1.98,0.3,0.45,b0+0.02,b0+0.98,mat.mattress);box(0.05,1.98,0.45,0.6,b0+0.02,b0+0.98,mat.mattress);
+    label('Bed (2 mattresses)',1.0,0.85,b0+0.5);
+    // own height-adjustable desk 140x70 along the bed wall + Secretlab
+    const s0=b0+1.15,s1=s0+1.4;
+    box(0,0.7,0.72,0.75,s0,s1,mat.desk);
+    box(0.05,0.65,0,0.72,s0+0.05,s0+0.12,mat.dark);box(0.05,0.65,0,0.72,s1-0.12,s1-0.05,mat.dark);
+    box(0.05,0.12,0.75,1.15,s0+0.4,s1-0.4,mat.dark);
+    const cz=(s0+s1)/2;
+    box(0.85,1.4,0.42,0.52,cz-0.28,cz+0.28,mat.chair);box(1.35,1.45,0.52,1.35,cz-0.26,cz+0.26,mat.chair);
+    box(1.05,1.15,0,0.42,cz-0.05,cz+0.05,mat.dark);
+    label('Your desk 140x70',0.35,1.35,cz);label('Secretlab',1.15,1.5,cz);
+    // fridge moved to the corner by the glass, bed side
+    const fz=Math.max(s1+0.1,D-0.6);
+    box(0,0.55,0,0.85,fz,Math.min(fz+0.55,D-0.02),mat.ac);label('Fridge',0.3,1.05,fz+0.27);
+    // old fridge corner = small kitchen + divider shelf
+    const kz=dk1+0.5;
+    box(W-0.45,W,0,0.8,kz,D-0.05,mat.wood);
+    box(W-0.33,W-0.12,0.8,1.05,kz+0.15,kz+0.4,mat.ac);
+    box(W-1.05,W-0.45,0,1.5,kz-0.3,kz,mat.shelf);
+    for(const y of [0.5,1.0])box(W-1.05,W-0.45,y,y+0.02,kz-0.32,kz+0.02,mat.wood);
+    label('Rice cooker corner',W-0.25,1.3,(kz+D)/2);label('Divider shelf',W-0.75,1.7,kz-0.15);
+    // U1 on built-in desk, entry end
+    box(W-0.52,W-0.02,0.77,1.5,dk0+0.05,dk0+0.634,mat.u1);
+    label('U1 (check shelf gap)',W-0.3,1.65,dk0+0.35);
+    label('Spare bed frame: store or return',W/2,0.25,(BD+D)/2);
   }
-  box(0.04,0.5,0,0.5,b0+1.05,b0+1.5,mat.wood);
   // balcony: railing, slat screen (left), condenser
   box(-t,W+t,0.95,1.0,D+B-0.05,D+B,mat.rail);
   for(let x=0;x<=W;x+=W/6)box(x-0.02,x+0.02,0,1.0,D+B-0.05,D+B,mat.rail);
@@ -119,7 +155,7 @@ function build(p){
   // labels
   label('Bathroom',BW/2,0.3,BD/2);label('Entry',(e0+e1)/2,0.3,0.35);
   label('Desk',W-0.4,1.0,(dk0+dk1)/2);label('Wardrobe',W-0.3,2.55,0.75);
-  label('Beds',1.0,0.75,b0+1.25);label('Balcony',W/2,0.3,D+B/2);
+  label('Balcony',W/2,0.3,D+B/2);
   
   frame(p);
 }
@@ -130,13 +166,15 @@ function label(text,x,y,z){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
   s.scale.set(0.8,0.2,1);s.position.set(x,y,z);s.renderOrder=9;group.add(s);
 }
-let P;
+let P,MODE='ideal';
 function frame(p){controls.target.set(p.W/2,0.8,(p.D+p.B)/2);}
 function persp(){camera.position.set(P.W/2+2.2,8.5,-3.2);controls.update();}
 function top(){camera.position.set(P.W/2,13,(P.D+P.B)/2+0.01);controls.update();}
 function read(){const v=id=>parseFloat(document.getElementById(id).value);
   return {W:v('W'),D:v('D'),H:v('H'),B:v('B'),BW:v('BW'),BD:v('BD')};}
 document.getElementById('apply').onclick=()=>{P=read();build(P);};
+document.getElementById('now').onclick=()=>{MODE='now';build(P);};
+document.getElementById('ideal').onclick=()=>{MODE='ideal';build(P);};
 document.getElementById('top').onclick=()=>top();
 document.getElementById('persp').onclick=()=>persp();
 document.getElementById('toggle').onclick=()=>document.getElementById('ui').classList.toggle('hide');
