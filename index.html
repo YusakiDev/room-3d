@@ -102,7 +102,7 @@ function build(p){
   box(W-0.55,W,0,0.72,dk0,dk0+0.45,mat.wood);
   box(W-0.28,W,1.32,1.35,dk0,dk1,mat.wood);box(W-0.28,W,1.7,1.73,dk0,dk1,mat.wood);
   // tall shelf column
-  box(W-0.45,W,0,2.4,dk1,dk1+0.45,mat.wood);
+  box(W-0.45,W,0,2.4,dk1,dk1+0.5,mat.wood);
   const ideal=MODE==='ideal';
   // built-in desk details from video: TV/stuff on it, fridge in corner by the glass (desk side)
   if(!ideal){
@@ -131,7 +131,7 @@ function build(p){
     // fridge in the corner by the glass, bed side
     box(0,0.55,0,0.85,p1,D-0.02,mat.ac);label('Fridge',0.3,1.05,(p1+D)/2);
     // old fridge corner = small kitchen + divider shelf
-    const kz=dk1+0.5;
+    const kz=dk1+0.55;
     box(W-0.45,W,0,0.8,kz,D-0.05,mat.wood);
     box(W-0.33,W-0.12,0.8,1.05,kz+0.15,kz+0.4,mat.ac);
     box(W-1.05,W-0.45,0,1.5,kz-0.3,kz,mat.shelf);
