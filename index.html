@@ -36,11 +36,15 @@
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const Q=new URLSearchParams(location.search);const RENDER=Q.has('render');
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
+if(RENDER){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.type=THREE.PCFSoftShadowMap;}
 document.body.appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
@@ -49,9 +53,13 @@ const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,100);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x555555,1.1));
-const sun=new THREE.DirectionalLight(0xffffff,1.2);
+const hemi=new THREE.HemisphereLight(0xffffff,0x555555,RENDER?0.25:1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(RENDER?0xffc58a:0xffffff,RENDER?3.2:1.2);
 sun.position.set(3,8,12);sun.castShadow=true;scene.add(sun);
+if(RENDER){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+  scene.environmentIntensity=0.35;scene.background=new THREE.Color(0xf3d9b8);
+  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:0.5,far:30});}
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
 const mat={
@@ -64,8 +72,9 @@ const mat={
 let group=new THREE.Group();scene.add(group);
 function box(x0,x1,y0,y1,z0,z1,m){
   if(x1<=x0||y1<=y0||z1<=z0)return;
+  if(RENDER&&m===mat.ghost)return;
   const g=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
-  g.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.castShadow=g.receiveShadow=true;group.add(g);
+  g.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.castShadow=!m.transparent;g.receiveShadow=true;group.add(g);return g;
 }
 
 function build(p){
@@ -163,9 +172,83 @@ function build(p){
   label('Desk',W-0.4,1.0,(dk0+dk1)/2);label('Wardrobe',W-0.3,2.55,0.75);
   label('Balcony',W/2,0.3,D+B/2);
   
+  if(RENDER&&MODE==='now')decor(p);
   frame(p);
 }
+
+function cyl(x,z,y0,h,r,m,r2){const g=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,32),m);
+  g.position.set(x,y0+h/2,z);g.castShadow=g.receiveShadow=true;group.add(g);return g;}
+function ball(x,y,z,r,m){const g=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);g.position.set(x,y,z);g.castShadow=true;group.add(g);return g;}
+function plight(x,y,z,c,i,d,sh){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,y,z);if(sh){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-0.002;}group.add(l);}
+function decor(p){
+  const {W,D,H,BD}=p;
+  const R=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+  const m={linen:R(0xe8e2d6),duvet:R(0xc9ccd0),pillow:R(0xf2f0ec),rug:R(0xcdbb9c,{roughness:1}),cush:R(0x9b8b74),cush2:R(0x6f7f6a),
+    oak:R(0xb88a5a,{roughness:.6}),black:R(0x1d1f23,{roughness:.5}),u1:R(0x2c2f35,{roughness:.45,metalness:.2}),
+    glow:new THREE.MeshStandardMaterial({color:0xfff1d6,emissive:0xffd9a0,emissiveIntensity:2.2}),
+    shade:new THREE.MeshStandardMaterial({color:0xf5e6c8,emissive:0xffc77a,emissiveIntensity:1.4,roughness:.9}),
+    led:new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffc070,emissiveIntensity:3}),
+    leaf:R(0x3f6b3a),pot:R(0xd9d3c7),clear:new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.9,roughness:.15,thickness:.01,transparent:true,opacity:.5}),
+    fil:[R(0xd94b3c),R(0x2f7fd6),R(0xf2c230),R(0x30a46c)],white:R(0xf4f4f4,{roughness:.4}),screen:R(0x111214,{roughness:.2})};
+  const t=0.1;
+  // ceiling + soft ceiling light
+  box(-t,W+t,H,H+0.05,-t,D+t,mat.wall);
+  box(W/2-0.3,W/2+0.3,H-0.02,H,D/2-0.3,D/2+0.3,m.glow);
+  plight(W/2,H-0.15,D/2,0xfff0dc,4,9,false);
+  // curtains at the glass
+  const gH=Math.min(2.3,H-0.35);
+  for(const [a,b] of [[0.05,0.5],[W-0.5,W-0.05]])for(let i=0;i<5;i++){const x=a+(b-a)*i/5;cyl(x+0.045,D-0.1,0,gH+0.05,0.05,m.linen);}
+  // ===== bed side (x=0 wall) =====
+  const b0=BD+0.05;
+  box(0.1,2.02,0.48,0.6,b0+0.06,b0+1.11,m.duvet);
+  box(0.12,0.45,0.6,0.72,b0+0.12,b0+0.55,m.pillow);box(0.12,0.45,0.6,0.72,b0+0.62,b0+1.05,m.pillow);
+  box(1.45,1.95,0.6,0.66,b0+0.08,b0+1.09,m.cush2);
+  // lounge platform (203x117, board at ~0.31)
+  const p0=b0+1.19,p1=Math.min(p0+2.03,D-0.57);
+  box(0.1,1.1,0.31,0.325,p0+0.08,p1-0.08,m.rug);
+  box(0.06,0.24,0.33,0.75,p0+0.15,p1-0.15,m.cush);
+  box(0.28,0.86,0.33,0.45,p0+0.2,p0+0.78,m.cush);box(0.28,0.86,0.33,0.45,p1-0.78,p1-0.2,m.cush2);
+  const tz=(p0+p1)/2;box(0.45,0.95,0.6,0.63,tz-0.28,tz+0.28,m.oak);
+  for(const [x,z] of [[0.49,tz-0.24],[0.91,tz-0.24],[0.49,tz+0.24],[0.91,tz+0.24]])box(x-0.02,x+0.02,0.325,0.6,z-0.02,z+0.02,m.oak);
+  cyl(0.6,tz+0.1,0.63,0.09,0.04,m.white);box(0.7,0.9,0.63,0.66,tz-0.18,tz+0.02,m.cush2);
+  // lamp on platform by the headboard outlets
+  cyl(0.18,p0+0.95,0.33,0.04,0.09,m.oak);cyl(0.18,p0+0.95,0.37,0.38,0.012,m.black);cyl(0.18,p0+0.95,0.72,0.2,0.16,m.shade,0.11);
+  plight(0.2,0.8,p0+0.95,0xffb468,3.5,5,true);
+  // plant by the glass next to the fridge
+  cyl(0.85,D-0.35,0,0.32,0.15,m.pot,0.17);for(const [dx,dy,dz,r] of [[0,0.55,0,0.22],[0.1,0.75,0.05,0.16],[-0.08,0.68,-0.06,0.15]])ball(0.85+dx,dy,D-0.35+dz,r,m.leaf);
+  // ===== built-in side (x=W wall) =====
+  const dk0=2.21,dk1=Math.min(dk0+2.6,D-1.0),top=0.8;
+  // Snapmaker U1, real size 58.4 x 49.9 x 73 cm, window end of desk
+  const uz1=dk1-0.04,uz0=uz1-0.584,ux0=W-0.03-0.499,ux1=W-0.03;
+  box(ux0,ux1,top,top+0.73,uz0,uz1,m.u1);
+  box(ux0-0.005,ux0+0.01,top+0.1,top+0.65,uz0+0.06,uz1-0.06,m.glow);
+  plight(ux0-0.15,top+0.4,(uz0+uz1)/2,0xfff2dd,1.2,2.5,false);
+  // TV over the cubby (32", 73x43 cm)
+  const cu1=dk1-0.9,cu0=cu1-0.8,cz=(cu0+cu1)/2;
+  box(W-0.25,W-0.2,top+0.02,top+0.06,cz-0.12,cz+0.12,m.black);box(W-0.24,W-0.21,top+0.06,top+0.12,cz-0.02,cz+0.02,m.black);
+  box(W-0.235,W-0.205,top+0.12,top+0.55,cz-0.365,cz+0.365,m.screen);
+  // maker station at the wardrobe end: cutting mat, tool tray
+  box(W-0.5,W-0.05,top,top+0.005,dk0+0.08,dk0+0.68,R(0x2f5e4e));
+  box(W-0.2,W-0.05,top,top+0.08,dk0+0.72,dk0+0.88,m.black);
+  // Secretlab-style chair (approx 0.55 x 0.55, back 0.85 tall) in the wardrobe-end knee space
+  const chz=dk0+0.45,chx=W-0.95;
+  cyl(chx,chz,0,0.06,0.33,m.black);cyl(chx,chz,0.06,0.38,0.035,m.black);
+  box(chx-0.27,chx+0.27,0.44,0.52,chz-0.27,chz+0.27,m.black);
+  box(chx-0.3,chx-0.2,0.52,1.37,chz-0.27,chz+0.27,m.black);
+  // LED strip under the first shelf (85 cm above desk) + warm wash
+  box(W-0.27,W-0.25,top+0.84,top+0.85,dk0+0.62,dk1,m.led);
+  for(let z=dk0+0.9;z<dk1;z+=0.8)plight(W-0.35,top+0.75,z,0xffc27a,1.0,2.2,false);
+  // filament boxes on the top shelf
+  for(let i=0;i<4;i++){const z=dk0+0.9+i*0.42;box(W-0.27,W-0.03,top+1.3,top+1.52,z,z+0.36,m.clear);cyl(W-0.15,z+0.18,top+1.33,0.07,0.1,m.fil[i]);}
+  // rice cooker corner: rice cooker + kettle on the low shelf
+  const kz=dk1+0.55;
+  cyl(W-0.2,kz+0.35,0.6,0.22,0.13,m.white);cyl(W-0.2,kz+0.35,0.82,0.03,0.11,m.white,0.13);
+  cyl(W-0.2,kz+0.72,0.6,0.2,0.07,m.black,0.06);
+  // small plant on the shelf column
+  cyl(W-0.22,dk1+0.25,1.2,0.12,0.07,m.pot);ball(W-0.22,1.42,dk1+0.25,0.12,m.leaf);
+}
 function label(text,x,y,z){
+  if(RENDER)return;
   const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
   g.fillStyle='rgba(20,22,27,.75)';g.roundRect(0,0,256,64,14);g.fill();
   g.fillStyle='#fff';g.font='bold 30px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,33);
@@ -186,6 +269,12 @@ document.getElementById('persp').onclick=()=>persp();
 document.getElementById('toggle').onclick=()=>document.getElementById('ui').classList.toggle('hide');
 if(innerWidth<600)document.getElementById('ui').classList.add('hide');
 P=read();build(P);persp();
+const VIEWS={bed:[[2.9,1.45,2.7],[0.2,0.55,5.9]],desk:[[1.1,1.5,2.4],[3.9,1.0,4.9]],entry:[[2.4,1.6,0.25],[1.8,0.8,6.0]]};
+window.setView=v=>{const [a,b]=VIEWS[v];camera.fov=62;camera.updateProjectionMatrix();camera.position.set(...a);controls.target.set(...b);controls.update();};
+if(RENDER){document.getElementById('ui').classList.add('hide');document.getElementById('toggle').classList.add('hide');
+  sun.position.set(P.W*0.7,2.6,P.D+5);sun.target.position.set(P.W*0.35,0,P.D-3);scene.add(sun.target);
+  setView(Q.get('view')||'bed');}
+window.READY=true;
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
 </script>
