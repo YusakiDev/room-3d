@@ -131,7 +131,7 @@ function label(text,x,y,z){
 }
 let P;
 function frame(p){controls.target.set(p.W/2,0.8,(p.D+p.B)/2);}
-function persp(){camera.position.set(P.W+3.5,5.5,-2.5);controls.update();}
+function persp(){camera.position.set(P.W/2+2.2,8.5,-3.2);controls.update();}
 function top(){camera.position.set(P.W/2,13,(P.D+P.B)/2+0.01);controls.update();}
 function read(){const v=id=>parseFloat(document.getElementById(id).value);
   return {W:v('W'),D:v('D'),H:v('H'),B:v('B'),BW:v('BW'),BD:v('BD')};}
