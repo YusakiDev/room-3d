@@ -99,8 +99,15 @@ function build(p){
   // long desk + upper shelves (right wall)
   const dk0=2.21,dk1=Math.min(dk0+2.6,D-1.0);
   box(W-0.55,W,0.72,0.77,dk0,dk1,mat.wood);
-  box(W-0.55,W,0,0.72,dk0,dk0+0.45,mat.wood);
-  box(W-0.28,W,1.32,1.35,dk0,dk1,mat.wood);box(W-0.28,W,1.7,1.73,dk0,dk1,mat.wood);
+  // under desk (from video): end panel at wardrobe end, thin drawer strip full length,
+  // one open 2-cubby unit in the middle (under the TV), knee space on both sides
+  box(W-0.55,W,0,0.72,dk0,dk0+0.03,mat.wood);
+  box(W-0.55,W-0.5,0.6,0.72,dk0,dk1,mat.wood);
+  const cu0=dk0+0.8,cu1=cu0+0.7;
+  box(W-0.55,W,0,0.03,cu0,cu1,mat.wood);box(W-0.55,W,0.3,0.32,cu0,cu1,mat.wood);
+  box(W-0.55,W,0,0.6,cu0,cu0+0.02,mat.wood);box(W-0.55,W,0,0.6,cu1-0.02,cu1,mat.wood);
+  box(W-0.03,W,0,0.6,cu0,cu1,mat.wood);
+  box(W-0.28,W,1.32,1.35,dk0+0.6,dk1,mat.wood);box(W-0.28,W,1.7,1.73,dk0+0.6,dk1,mat.wood);
   // tall shelf column
   box(W-0.45,W,0,2.4,dk1,dk1+0.5,mat.wood);
   const ideal=MODE==='now';
