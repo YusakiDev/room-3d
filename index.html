@@ -20,7 +20,7 @@
 <button id="toggle">Sizes</button>
 <div id="ui">
   <h1>Room 1404</h1>
-  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110, fridge 55×52×103, desk top 80, leg room 62, ceiling ~240. Blue see-through = planned, not in the room yet. Still estimated: balcony, bathroom width, glass door.</p>
+  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110, fridge 55×52×103, desk top 80, leg room 62, cubby 80 (90 each side), ceiling ~240. Blue see-through = planned, not in the room yet. Still estimated: balcony, bathroom width, glass door.</p>
   <label>Room width (m)<input id="W" type="number" step="0.05" value="4.0"></label>
   <label>Room length (m)<input id="D" type="number" step="0.01" value="6.41"></label>
   <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.4"></label>
@@ -103,7 +103,7 @@ function build(p){
   // one open 2-cubby unit in the middle (under the TV), knee space on both sides
   box(W-0.55,W,0,0.77,dk0,dk0+0.03,mat.wood);
   box(W-0.55,W-0.5,0.62,0.77,dk0,dk1,mat.wood);
-  const cu0=dk0+0.8,cu1=cu0+0.7;
+  const cu1=dk1-0.9,cu0=cu1-0.8;
   box(W-0.55,W,0,0.03,cu0,cu1,mat.wood);box(W-0.55,W,0.3,0.32,cu0,cu1,mat.wood);
   box(W-0.55,W,0,0.62,cu0,cu0+0.02,mat.wood);box(W-0.55,W,0,0.62,cu1-0.02,cu1,mat.wood);
   box(W-0.03,W,0,0.62,cu0,cu1,mat.wood);
