@@ -133,8 +133,13 @@ function build(p){
     // spare frame turned lengthwise along the bed wall = platform (solid board top, outlets above)
     const p0=b0+1.19,p1=Math.min(p0+2.03,D-0.57);
     box(0,1.17,0,0.3,p0,p1,mat.wood);box(0.03,1.14,0.3,0.31,p0+0.03,p1-0.03,mat.board);
-    box(0.08,0.58,0.31,1.04,p0+0.2,p0+0.784,mat.ghost);
-    label('Platform',0.6,0.5,(p0+p1)/2+0.5);label('U1 (not here yet)',0.33,1.25,p0+0.5);
+    // raised lounge zone (planned): rug, floor cushions, low table
+    box(0.08,1.09,0.31,0.33,p0+0.1,p1-0.1,mat.ghost);
+    box(0.15,0.75,0.33,0.45,p0+0.25,p0+0.85,mat.ghost);box(0.15,0.75,0.33,0.45,p1-0.85,p1-0.25,mat.ghost);
+    box(0.1,0.25,0.33,0.75,p0+0.25,p1-0.25,mat.ghost);
+    box(0.55,1.0,0.33,0.63,(p0+p1)/2-0.3,(p0+p1)/2+0.3,mat.ghost);
+    box(1.17,1.47,0,0.15,(p0+p1)/2-0.4,(p0+p1)/2+0.4,mat.ghost);
+    label('Lounge zone (planned)',0.6,1.0,(p0+p1)/2);
     // fridge in the corner by the glass, bed side
     box(0,0.55,0,1.03,D-0.54,D-0.02,mat.ac);label('Fridge 55x52',0.3,1.25,D-0.28);
     // old fridge corner: low open shelf (in room now) + planned rice cooker / divider (ghost)
@@ -146,6 +151,7 @@ function build(p){
     box(W-1.05,W-0.45,0,1.5,kz-0.3,kz,mat.ghost);
     label('Rice cooker (planned)',W-0.25,1.15,kz+0.5);label('Divider (planned)',W-0.75,1.7,kz-0.15);
     label('Maker station (planned)',W-0.3,1.0,dk0+0.6);
+    box(W-0.52,W-0.02,0.8,1.53,dk0+0.15,dk0+0.734,mat.ghost);label('U1 (not here yet)',W-0.3,1.7,dk0+0.45);
   }
   // balcony: railing, slat screen (left), condenser
   box(-t,W+t,0.95,1.0,D+B-0.05,D+B,mat.rail);
