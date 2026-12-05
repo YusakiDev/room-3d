@@ -20,7 +20,7 @@
 <button id="toggle">Sizes</button>
 <div id="ui">
   <h1>Room 1404</h1>
-  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110. Blue see-through = planned, not in the room yet. Still estimated: ceiling, balcony, bathroom width, fridge, glass door.</p>
+  <p>Measured by tape: width 4.0, length 6.41, bathroom 2.45, bed 203×117, wardrobe 150, gap 71, desk 260, shelf 50, corner 110. Blue see-through = planned, not in the room yet. Still estimated: ceiling, balcony, bathroom width, glass door.</p>
   <label>Room width (m)<input id="W" type="number" step="0.05" value="4.0"></label>
   <label>Room length (m)<input id="D" type="number" step="0.01" value="6.41"></label>
   <label>Ceiling (m)<input id="H" type="number" step="0.05" value="2.7"></label>
@@ -121,7 +121,7 @@ function build(p){
       box(0.04,2.0,0,0.3,z,z+1.0,mat.wood);box(0.05,1.98,0.3,0.45,z+0.02,z+0.98,mat.mattress);
     }
     box(0.04,0.5,0,0.5,b0+1.05,b0+1.5,mat.wood);
-    box(W-0.55,W,0,0.85,dk1+0.55,dk1+1.1,mat.ac);label('Fridge',W-0.3,1.0,dk1+0.8);
+    box(W-0.52,W,0,1.03,dk1+0.55,dk1+1.1,mat.ac);label('Fridge',W-0.3,1.2,dk1+0.8);
     label('Beds',1.0,0.75,b0+1.25);
   }else{
     const b0=BD+0.05;
@@ -136,7 +136,7 @@ function build(p){
     box(0.08,0.58,0.31,1.04,p0+0.2,p0+0.784,mat.ghost);
     label('Platform',0.6,0.5,(p0+p1)/2+0.5);label('U1 (not here yet)',0.33,1.25,p0+0.5);
     // fridge in the corner by the glass, bed side
-    box(0,0.55,0,0.85,p1,D-0.02,mat.ac);label('Fridge',0.3,1.05,(p1+D)/2);
+    box(0,0.55,0,1.03,D-0.54,D-0.02,mat.ac);label('Fridge 55x52',0.3,1.25,D-0.28);
     // old fridge corner: low open shelf (in room now) + planned rice cooker / divider (ghost)
     const kz=dk1+0.55;
     box(W-0.4,W,0,0.6,kz+0.1,kz+0.9,mat.wood);
